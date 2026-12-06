@@ -1,8 +1,9 @@
 """
-Method 3: Hydra-style CNN (mu2e-hydra submodule, Python package `hydra_mu2e`)
+Method 3: Hydra-style CNN (mu2e_histcompare.mu2e_hydra, vendored from mu2e-hydra)
 
-One small image classifier per histogram, trained beforehand by mu2e-hydra
-(python -m hydra_mu2e.realdata run ..., which saves <out>/models/<name>.pt).
+One small image classifier per histogram, trained beforehand
+(python -m mu2e_histcompare.mu2e_hydra.realdata run ..., which saves
+<out>/models/<name>.pt).
 Like JLab's Hydra it sees only the input plot, so the reference run is not used.
 The output is P(BAD); the verdict is BAD above the threshold.
 """
@@ -13,8 +14,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from hydra_mu2e.model import PlotCNN, predict
-from hydra_mu2e.render import SIZE, render
+from .mu2e_hydra.model import PlotCNN, predict
+from .mu2e_hydra.render import SIZE, render
 
 from .result import BAD, GOOD, Result, short_name
 

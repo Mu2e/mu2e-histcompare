@@ -41,7 +41,7 @@ def test_vision_uses_reviewer_verdict():
 
 
 def test_hydra_scores_with_saved_model(tmp_path):
-    from hydra_mu2e.model import PlotCNN
+    from mu2e_histcompare.mu2e_hydra.model import PlotCNN
     from mu2e_histcompare import hydra
 
     torch.save(PlotCNN().state_dict(), tmp_path / "PEr.pt")
