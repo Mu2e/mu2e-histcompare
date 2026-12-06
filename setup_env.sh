@@ -1,16 +1,23 @@
-# Environment for mu2e-histcompare on a Mu2e gpvm.
-# mu2e-hydra's setup sources mu2e-vision's (cvmfs ana env + Mu2e/DQM, found via DQM_DIR,
-# ../DQM or ../../DQM relative to mu2e-vision), then this adds the wrapper package.
+# Environment for mu2e-histcompare on a Mu2e gpvm, without installing it: the cvmfs "ana"
+# env (uproot, hist, scipy, matplotlib, torch, yaml) plus the Mu2e/DQM python package
+# (github.com/Mu2e/DQM) and this directory.
 #
-#   git submodule update --init      # first time only
+#   export DQM_DIR=/path/to/DQM            # optional; otherwise ../DQM or ../../DQM is used
 #   source mu2e-histcompare/setup_env.sh
 
 _MH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export MU2E_VISION_DIR="${MU2E_VISION_DIR:-$_MH/mu2e-vision}"
-if [ -f "$_MH/mu2e-hydra/setup_env.sh" ]; then
-    source "$_MH/mu2e-hydra/setup_env.sh"
-else
-    echo "WARNING: submodules missing; run: git -C $_MH submodule update --init"
-fi
+
+export PATH="/cvmfs/mu2e.opensciencegrid.org/env/ana/current/bin:$PATH"
 export PYTHONPATH="$_MH${PYTHONPATH:+:$PYTHONPATH}"
-unset _MH
+
+_DQM=""
+for _d in "${DQM_DIR:-}" "$_MH/../DQM" "$_MH/../../DQM"; do
+    if [ -n "$_d" ] && [ -d "$_d/python/dqm" ]; then _DQM="$(cd "$_d" && pwd)"; break; fi
+done
+if [ -n "$_DQM" ]; then
+    export PYTHONPATH="$_DQM/python:$PYTHONPATH"
+else
+    echo "WARNING: Mu2e/DQM not found; clone github.com/Mu2e/DQM and set DQM_DIR"
+fi
+export MPLBACKEND=Agg
+unset _d _DQM _MH
