@@ -5,32 +5,34 @@ Three ways to compare a Mu2e DQM histogram with a golden reference run, behind o
 | method   | what it is                                                        | needs                                   | lives in |
 |----------|-------------------------------------------------------------------|-----------------------------------------|----------|
 | `ks`     | Kolmogorov–Smirnov test, Mu2e/DQM `dqm.hist.compare` (standard)    | Mu2e/DQM                                | this repo (`mu2e_histcompare/ks.py`) |
-| `vision` | vision LLM sees reference + input plot + written plot instructions | a model (Anthropic API or LiteLLM)      | submodule `mu2e-vision` (package `histcompare`) |
-| `hydra`  | Hydra-style CNN, one per histogram, input plot only                | trained models (`<histogram>.pt`)       | submodule `mu2e-hydra` (package `hydra_mu2e`) |
+| `vision` | vision LLM sees reference + input plot + written plot instructions | a model (Anthropic API or LiteLLM)      | this repo (`mu2e_histcompare/mu2e_vision/`, from [mu2e-vision](https://github.com/sophiemiddleton/mu2e-vision)) |
+| `hydra`  | Hydra-style CNN, one per histogram, input plot only                | trained models (`<histogram>.pt`)       | this repo (`mu2e_histcompare/mu2e_hydra/`, from [mu2e-hydra](https://github.com/sophiemiddleton/mu2e-hydra)) |
 
 Each method returns the same `Result(method, histogram, verdict, score, detail, evidence)`. The verdict is GOOD/BAD (None if the method can't judge that plot). The score is the KS probability for `ks`, P(BAD) for `hydra`, and None for `vision`. `detail` holds the KS status, the model's full answer, or the model file; `evidence` the numbers behind the verdict (KS status, probability and largest CDF difference; hydra P(BAD), threshold and model).
 
 ## Install
 
-One pip package carries all three methods: the `histcompare` and `hydra_mu2e` packages
-are built from the submodules, and the plot instructions (`mu2e-vision/instructions/*.yaml`)
-are bundled, so `--instructions crv_real_draft` works without a checkout. Mu2e/DQM is not
-on PyPI, so install it in the same command:
+One pip package carries all three methods, and the plot instructions
+(`mu2e_histcompare/_instructions/*.yaml`) are bundled, so `--instructions crv_real_draft`
+works without a checkout. Mu2e/DQM is not on PyPI, so install it in the same command:
 
 ```bash
 DQM='mu2e-dqm[hist,plot] @ git+https://github.com/Mu2e/DQM.git#subdirectory=python'
-pip install "$DQM" 'mu2e-histcompare @ git+https://github.com/sophiemiddleton/mu2e-histcompare.git'
+pip install "$DQM" 'mu2e-histcompare @ git+https://github.com/Mu2e/mu2e-histcompare.git'
 #   extras: [vision] openai + anthropic clients, [hydra] torch, [test] pytest
-pip install "$DQM" -e './mu2e-histcompare[vision,hydra,test]'      # from a clone (with submodules)
+pip install "$DQM" -e './mu2e-histcompare[vision,hydra,test]'      # from a clone
 ```
 
+There are no submodules: the vision and hydra code is vendored into this repository
+(`mu2e_histcompare/mu2e_vision/`, `mu2e_histcompare/mu2e_hydra/` — each `__init__.py`
+records the commit it was copied from), so a plain clone or install is complete.
+
 The HYDRA models (`<histogram>.pt`) are not packaged: they are trained per dataset with
-`python -m hydra_mu2e.realdata run ...` and passed as `--hydra-models DIR`.
+`python -m mu2e_histcompare.mu2e_hydra.realdata run ...` and passed as `--hydra-models DIR`.
 
 **On a Mu2e gpvm without installing:**
 
 ```bash
-git clone --recursive <this repo>        # or: git submodule update --init
 source mu2e-histcompare/setup_env.sh     # cvmfs ana env + Mu2e/DQM (DQM_DIR, ../DQM or ../../DQM)
 ```
 
@@ -50,7 +52,7 @@ python -m mu2e_histcompare \
 - Histograms: `--hist crvRecoDQM/PEr ...`, or by default every plot in `--instructions` (a bundled name such as `crv_real_draft`, or a YAML path).
 - `ks` only: `--method ks --hist ...` (no model, no torch needed).
 - `vision`: needs `--instructions` and `--model`; for LiteLLM, set `LITELLM_API_KEY`.
-- `hydra`: needs `--hydra-models`; train them with `python -m hydra_mu2e.realdata run ...` in mu2e-hydra. Plots without a model get no verdict.
+- `hydra`: needs `--hydra-models`; train them with `python -m mu2e_histcompare.mu2e_hydra.realdata run ...`. Plots without a model get no verdict.
 
 ## Python
 
