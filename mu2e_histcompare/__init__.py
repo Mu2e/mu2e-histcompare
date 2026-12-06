@@ -12,3 +12,13 @@ ks works without torch or an LLM client:
 """
 
 from .result import BAD, GOOD, Result  # noqa: F401
+
+# Resolved from the installed package's metadata, itself derived from the nearest
+# git tag by setuptools_scm at build time (see pyproject.toml). There is no
+# version literal to keep in step with the tags: releasing is `git tag`.
+try:
+    from importlib.metadata import version as _dist_version
+
+    __version__ = _dist_version("mu2e-histcompare")
+except Exception:  # not pip-installed -- e.g. imported from a checkout via PYTHONPATH
+    __version__ = "unknown (not installed as a package)"
