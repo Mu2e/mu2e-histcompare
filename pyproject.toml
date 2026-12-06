@@ -1,10 +1,20 @@
 [build-system]
-requires = ["setuptools>=64", "wheel"]
+requires = ["setuptools>=68", "wheel", "setuptools_scm>=8"]
 build-backend = "setuptools.build_meta"
+
+# Version comes from the nearest git tag rather than a hand-maintained field,
+# the same arrangement Mu2e/DQM and the aitools MCP packages use. pyproject.toml
+# is at the repository root here, so setuptools_scm's default root (".") is
+# right -- pip and uv build git installs in place inside the clone, so the .git
+# directory is still there to read. fallback_version covers a build from a
+# source tarball with no git history, where setuptools_scm would otherwise fail
+# the build outright.
+[tool.setuptools_scm]
+fallback_version = "0.0.0+unknown"
 
 [project]
 name = "mu2e-histcompare"
-version = "0.2.0"
+dynamic = ["version"]
 description = "Compare Mu2e DQM histograms with a reference run: KS, vision LLM, Hydra-style CNN"
 readme = "README.md"
 requires-python = ">=3.9"
