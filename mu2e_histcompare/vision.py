@@ -1,8 +1,8 @@
 """
-Method 2: vision LLM (mu2e-vision submodule, Python package `histcompare`)
+Method 2: vision LLM (mu2e_histcompare.mu2e_vision, vendored from mu2e-vision)
 
 The model gets the reference plot, the input plot, the plot's written instructions
-(instructions/*.yaml in mu2e-vision) and the run type, and answers with a GOOD/BAD verdict.
+(_instructions/*.yaml, from mu2e-vision) and the run type, and answers with a GOOD/BAD verdict.
 This needs a model: either the Anthropic API directly (--model), or an OpenAI-compatible
 server such as Fermilab's LiteLLM gateway (--base-url https://litellm.fnal.gov/v1 --model ...,
 key in LITELLM_API_KEY).
@@ -10,8 +10,8 @@ key in LITELLM_API_KEY).
 
 from typing import Optional
 
-from histcompare import context
-from histcompare.vision import OpenAIReviewer, Reviewer
+from .mu2e_vision import context
+from .mu2e_vision.vision import OpenAIReviewer, Reviewer
 
 from .result import Result, short_name
 

@@ -1,4 +1,4 @@
-"""Plot instructions for the vision method: mu2e-vision's instructions/*.yaml, bundled.
+"""Plot instructions for the vision method: _instructions/*.yaml, from mu2e-vision.
 
     from mu2e_histcompare import instructions
     plots = instructions.load("crv_real_draft")      # a bundled name, or a path to a YAML
@@ -10,8 +10,8 @@ from typing import Dict, List
 import yaml
 
 _HERE = Path(__file__).resolve().parent
-# installed wheel: copied next to this package; source checkout or editable: the submodule
-_DIRS = (_HERE / "_instructions", _HERE.parent / "mu2e-vision" / "instructions")
+# in the repo and in an installed wheel alike: a package of this one, carried as package-data
+_DIRS = (_HERE / "_instructions",)
 
 
 def available() -> List[str]:
